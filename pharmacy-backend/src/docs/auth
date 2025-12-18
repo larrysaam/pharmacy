@@ -1,0 +1,188 @@
+# 🔐 Authentication – Complete Definition
+
+This document defines **everything required for Authentication (Auth)** in the pharmacy backend, mapped directly to the existing project structure.
+
+---
+
+## 1️⃣ Environment Configuration
+
+### 📄 `.env`
+
+| Variable         | Description                  |
+| ---------------- | ---------------------------- |
+| `PORT`           | Server port                  |
+| `MONGO_URI`      | MongoDB connection string    |
+| `JWT_SECRET`     | Secret key for signing JWT   |
+| `JWT_EXPIRES_IN` | Token expiration (e.g. `1d`) |
+| `NODE_ENV`       | development / production     |
+
+---
+
+## 2️⃣ Config Layer
+
+### 📄 `config/env.js`
+
+**Purpose:** Load and expose environment variables.
+
+**Exports:**
+
+* `PORT`
+* `MONGO_URI`
+* `JWT_SECRET`
+* `JWT_EXPIRES_IN`
+
+---
+
+### 📄 `config/db.js`
+
+**Purpose:** Connect application to MongoDB.
+
+**Used by Auth:**
+
+* User authentication
+* Role verification
+
+---
+
+## 3️⃣ Database Models (Auth-related)
+
+### 📄 `models/User.js`
+
+| Field       | Type     | Description        |
+| ----------- | -------- | ------------------ |
+| `_id`       | ObjectId | User ID            |
+| `name`      | String   | Full name          |
+| `email`     | String   | Unique email       |
+| `password`  | String   | Hashed password    |
+| `role`      | String   | ADMIN / PHARMACIEN |
+| `isActive`  | Boolean  | Account status     |
+| `createdAt` | Date     | Creation date      |
+| `updatedAt` | Date     | Update date        |
+
+---
+
+### 📄 `models/Role.js` *(Optional)*
+
+| Field         | Type     | Description     |
+| ------------- | -------- | --------------- |
+| `_id`         | ObjectId | Role ID         |
+| `name`        | String   | Role name       |
+| `permissions` | Array    | Allowed actions |
+
+---
+
+## 4️⃣ Controllers
+
+### 📄 `controllers/auth.controller.js`
+
+**Responsibilities:**
+
+* Handle HTTP request/response
+* Call authentication logic
+
+**Methods:**
+
+* `register()`
+* `login()`
+* `getProfile()`
+* `logout()`
+
+---
+
+## 5️⃣ Routes
+
+### 📄 `routes/auth.routes.js`
+
+| Method | Endpoint         | Middleware | Description        |
+| ------ | ---------------- | ---------- | ------------------ |
+| POST   | `/auth/register` | —          | Register user      |
+| POST   | `/auth/login`    | —          | Login user         |
+| GET    | `/auth/me`       | auth       | Get logged-in user |
+| POST   | `/auth/logout`   | auth       | Logout             |
+
+---
+
+## 6️⃣ Middlewares
+
+### 📄 `middlewares/auth.middleware.js`
+
+**Purpose:**
+
+* Verify JWT token
+* Attach authenticated user to request
+
+**Reads:**
+
+* `Authorization` header
+
+**Adds to Request:**
+
+* `req.user = { id, role }`
+
+---
+
+### 📄 `middlewares/role.middleware.js`
+
+**Purpose:**
+
+* Restrict access by role
+
+**Example Usage:**
+
+* Only ADMIN can create users
+* PHARMACIEN can sell products
+
+---
+
+## 7️⃣ Auth Flow (End‑to‑End)
+
+1. User registers
+2. Password is hashed
+3. User is saved in DB
+4. User logs in
+5. Credentials are verified
+6. JWT token is generated
+7. Token sent to client
+8. Client sends token on each request
+9. Middleware validates token
+10. Access granted or denied
+
+---
+
+## 8️⃣ Error Handling
+
+### 📄 `middlewares/error.middleware.js`
+
+**Auth Errors Handled:**
+
+* Invalid credentials (401)
+* Token expired (401)
+* Unauthorized access (403)
+* Validation errors (400)
+
+---
+
+## 9️⃣ Security Best Practices
+
+* Passwords hashed using bcrypt
+* JWT stored in HTTP-only cookie or Authorization header
+* Token expiration enforced
+* Role-based authorization
+* Centralized error handling
+
+---
+
+## ✅ Summary – Auth Components Mapping
+
+| Layer          | Files Involved                             |
+| -------------- | ------------------------------------------ |
+| Config         | `env.js`, `db.js`                          |
+| Model          | `User.js`, `Role.js`                       |
+| Controller     | `auth.controller.js`                       |
+| Routes         | `auth.routes.js`                           |
+| Middleware     | `auth.middleware.js`, `role.middleware.js` |
+| Error Handling | `error.middleware.js`                      |
+
+---
+
+This defines **everything required for authentication** in your pharmacy backend, fully aligned with the project structure.

@@ -1,0 +1,71 @@
+MongoDB Schemas (Mongoose) 
+
+1. Users Collection (users) 
+
+Field	Type	Description
+_id	ObjectId	Unique user ID
+name	String	Full name
+email	String	Login email (unique)
+password	String	Hashed password
+role	String	ADMIN / PHARMACIEN
+createdAt	Date	Account creation date
+updatedAt	Date	Last update
+
+
+2. Products / Medicines Collection (products)
+
+Field	Type	Description
+_id	ObjectId	Product ID
+name	String	Medicine name
+category	String	Medicine category
+quantity	Number	Available stock
+price	Number	Unit price
+expirationDate	Date	Expiry date
+minimumStock	Number	Threshold for alert
+createdAt	Date	Added date
+updatedAt	Date	Last update
+
+
+3. Stock Alerts Collection (stockalerts)
+
+Field	Type	Description
+_id	ObjectId	Alert ID
+productId	ObjectId	Related product
+alertType	String	EXPIRATION / LOW_STOCK
+alertDate	Date	Alert creation date
+resolved	Boolean	Alert status
+
+4. Clients Collection (clients)
+
+Field	Type	Description
+_id	ObjectId	Client ID
+fullName	String	Client name
+phone	String	Phone number
+createdAt	Date	Registration date
+updatedAt	Date	Last update
+
+
+5. Prescriptions Collection (prescriptions)
+
+Field	Type	Description
+_id	ObjectId	Prescription ID
+clientId	ObjectId	Client reference
+doctorName	String	Doctor name
+medications	Array	List of medicines
+medications.productId	ObjectId	Medicine ID
+medications.quantity	Number	Quantity prescribed
+date	Date	Prescription date
+
+
+6. Sales Collection (sales)
+
+Field	Type	Description
+_id	ObjectId	Sale ID
+clientId	ObjectId	Client (optional)
+items	Array	Sold products
+items.productId	ObjectId	Product ID
+items.quantity	Number	Quantity sold
+items.price	Number	Unit price
+totalAmount	Number	Total sale value
+paymentMethod	String	Cash / Mobile Money / Card
+createdAt	Date	Sale date

@@ -1,0 +1,61 @@
+
+
+API Endpoints 
+
+Gestion des Stocks ( /api/products )
+
+Method	Endpoint	Description
+POST	/	Create product
+GET	/	Get all products
+GET	/:id	Get product
+PUT	/:id	Update product
+DELETE	/:id	Delete product
+
+/api/stocks 
+
+Method	Endpoint	Description
+GET	/alerts	Expiry & low stock alerts
+POST	/auto-order	Automatic restocking
+
+
+Clients ( /api/clients  )
+
+Method	Endpoint	Description
+POST	/	Create client
+GET	/	Get clients
+GET	/:id	Client history
+PUT	/:id	Update client
+DELETE	/:id	Delete client
+
+/api/prescriptions 
+
+Method	Endpoint	Description
+POST	/	Add prescription
+GET	/client/:id	Client prescriptions
+
+
+
+
+
+Utilisateurs & Rôles ( /api/users )
+
+Method	Endpoint	Description
+POST	/	Create user
+GET	/	Get users
+PUT	/:id/role	Change role
+DELETE	/:id	Delete user
+
+
+Facturation & Vente ( /api/sales )
+
+Method	Endpoint	Description
+POST	/	New sale
+GET	/	All sales
+GET	/:id	Sale details
+
+
+/api/states
+
+Method	Endpoint	Description
+GET	/sales	Sales statistics
+GET	/stock	Stock statistics

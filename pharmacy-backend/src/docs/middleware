@@ -1,0 +1,136 @@
+# 🔐 Authentication & Authorization Middlewares
+
+This document describes the purpose, inputs, internal fields, outputs, and errors for each middleware used in the Node.js + Express backend.
+
+---
+
+## 1️⃣ Authentication Middleware
+
+**File:** `auth.middleware.js`
+
+### 🎯 Purpose
+
+Verify user identity using JWT and attach authenticated user data to the request.
+
+### 📥 Inputs (from Request)
+
+| Source  | Field         | Description          |
+| ------- | ------------- | -------------------- |
+| Headers | Authorization | `Bearer <JWT_TOKEN>` |
+
+### ⚙️ Internal Fields / Data Used
+
+| Field          | Type     | Description           |
+| -------------- | -------- | --------------------- |
+| token          | String   | Extracted JWT token   |
+| decoded        | Object   | Decoded JWT payload   |
+| decoded.userId | ObjectId | Authenticated user ID |
+| decoded.role   | String   | User role             |
+
+### 📤 Output (Injected into Request)
+
+| Field         | Type     | Description               |
+| ------------- | -------- | ------------------------- |
+| req.user      | Object   | Authenticated user object |
+| req.user.id   | ObjectId | User ID                   |
+| req.user.role | String   | User role                 |
+
+### ❌ Possible Errors
+
+| Error             | HTTP Code |
+| ----------------- | --------- |
+| No token provided | 401       |
+| Invalid token     | 401       |
+| Token expired     | 401       |
+
+---
+
+## 2️⃣ Role Authorization Middleware
+
+**File:** `role.middleware.js`
+
+### 🎯 Purpose
+
+Restrict access to routes based on user role.
+
+### 📥 Inputs
+
+| Source  | Field         | Description                |
+| ------- | ------------- | -------------------------- |
+| Request | req.user.role | Role from auth middleware  |
+| Route   | allowedRoles  | Roles allowed for endpoint |
+
+### ⚙️ Internal Fields
+
+| Field        | Type   | Description                |
+| ------------ | ------ | -------------------------- |
+| allowedRoles | Array  | e.g. `[ADMIN, PHARMACIEN]` |
+| currentRole  | String | Authenticated user role    |
+
+### 🔍 Logic
+
+* Check if `currentRole` exists in `allowedRoles`
+* Allow or deny request
+
+### ❌ Possible Errors
+
+| Error             | HTTP Code |
+| ----------------- | --------- |
+| Unauthorized role | 403       |
+
+---
+
+## 3️⃣ Error Handling Middleware
+
+**File:** `error.middleware.js`
+
+### 🎯 Purpose
+
+Centralized handling of all application errors.
+
+### 📥 Inputs
+
+| Source   | Field | Description         |
+| -------- | ----- | ------------------- |
+| Error    | err   | Thrown error object |
+| Request  | req   | Express request     |
+| Response | res   | Express response    |
+
+### ⚙️ Error Object Fields Used
+
+| Field          | Type   | Description       |
+| -------------- | ------ | ----------------- |
+| err.message    | String | Error message     |
+| err.statusCode | Number | HTTP status code  |
+| err.stack      | String | Debug stack trace |
+
+### 📤 Output (Response)
+
+| Field   | Type   | Description               |
+| ------- | ------ | ------------------------- |
+| status  | Number | HTTP status code          |
+| message | String | Client-safe error message |
+| stack   | String | Shown in dev mode only    |
+
+### ❌ Common Error Types Handled
+
+| Error Type           | Status Code |
+| -------------------- | ----------- |
+| Validation error     | 400         |
+| Authentication error | 401         |
+| Authorization error  | 403         |
+| Not found            | 404         |
+| Server error         | 500         |
+
+---
+
+## ✅ Summary
+
+| Middleware          | Responsibility             |
+| ------------------- | -------------------------- |
+| auth.middleware.js  | User authentication (JWT)  |
+| role.middleware.js  | Role-based access control  |
+| error.middleware.js | Centralized error handling |
+
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OTQ0NTg4ZmUyZjU1ZTVkZDJmYzI5ZmMiLCJyb2xlIjoiQURNSU4iLCJpYXQiOjE3NjYwODY4MDEsImV4cCI6MTc2NjE3MzIwMX0.Wwmc8HHO6-oV1aF2Cb5UVCsZ5Bgbfbpeh2GLxXpmGJA
